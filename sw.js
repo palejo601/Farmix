@@ -30,6 +30,7 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (/\/(app|visor|inicio)\//.test(url.pathname)) return;   // FARMIX 1.0 se publica en estas carpetas: no se intercepta
   e.respondWith((async () => {
     const isOCR = url.pathname.includes('/vendor/tesseract/');
     const hit = await caches.match(req, { ignoreSearch: req.mode === 'navigate' }) || (req.mode === 'navigate' && await caches.match('index.html'));
