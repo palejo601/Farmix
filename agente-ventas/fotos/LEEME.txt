@@ -1,0 +1,1 @@
+Pon aqui hasta 3 fotos por producto: fotos/1 = ventilador giratorio, 2 = ventilador RGB, 3 = picadora, 4 = lampara solar, 5 = lampara de pared, 6 = organizador bebe, 7 = gorro terapia, 8 = combo moto, 9 = corrector de postura.

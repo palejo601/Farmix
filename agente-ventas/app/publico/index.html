@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Neas · Centro de ventas</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="marco">
+  <aside class="lateral">
+    <div class="marca">
+      <img src="marca-n.png" alt="" class="marca-n">
+      <div>
+        <div class="marca-nombre">The Neas</div>
+        <div class="marca-sub">Centro de ventas</div>
+      </div>
+    </div>
+    <nav class="menu">
+      <button data-vista="resumen" class="activo"><span class="ico">◆</span>Resumen</button>
+      <button data-vista="chats"><span class="ico">✦</span>Conversaciones <em id="badge-chats"></em></button>
+      <button data-vista="pedidos"><span class="ico">▣</span>Pedidos <em id="badge-pedidos"></em></button>
+      <button data-vista="catalogo"><span class="ico">▤</span>Catálogo</button>
+      <button data-vista="ajustes"><span class="ico">⚙</span>Ajustes</button>
+    </nav>
+    <div class="lateral-pie">
+      <div class="vendedora">
+        <div class="avatar" id="avatar-v">N</div>
+        <div>
+          <div class="vendedora-nombre" id="nombre-v">Nea</div>
+          <div class="vendedora-rol">Asesora virtual</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="principal">
+    <header class="barra">
+      <div>
+        <div class="saludo" id="saludo">Buenas</div>
+        <h1 id="titulo-vista">Resumen del negocio</h1>
+      </div>
+      <div class="barra-der">
+        <div class="pastilla" id="pastilla"><i></i><span>Conectando…</span></div>
+        <label class="interruptor" title="Encender o apagar las respuestas automáticas">
+          <input type="checkbox" id="sw-respondiendo">
+          <span class="riel"><span class="perilla"></span></span>
+          <span class="interruptor-texto" id="sw-texto">Nea atendiendo</span>
+        </label>
+      </div>
+    </header>
+
+    <div id="aviso" class="aviso oculto"></div>
+
+    <!-- ============ RESUMEN ============ -->
+    <section class="vista" id="vista-resumen">
+      <div class="kpis">
+        <article class="kpi destacado">
+          <div class="kpi-etq">Ventas confirmadas</div>
+          <div class="kpi-num" id="k-ventas">$0</div>
+          <div class="kpi-pie">Hoy <b id="k-ventas-hoy">$0</b></div>
+        </article>
+        <article class="kpi">
+          <div class="kpi-etq">Pedidos</div>
+          <div class="kpi-num" id="k-pedidos">0</div>
+          <div class="kpi-pie">Hoy <b id="k-pedidos-hoy">0</b> · esperando SÍ <b id="k-esperando">0</b></div>
+        </article>
+        <article class="kpi">
+          <div class="kpi-etq">Conversaciones</div>
+          <div class="kpi-num" id="k-chats">0</div>
+          <div class="kpi-pie">Activas hoy <b id="k-chats-hoy">0</b></div>
+        </article>
+        <article class="kpi">
+          <div class="kpi-etq">Conversión</div>
+          <div class="kpi-num" id="k-conversion">0%</div>
+          <div class="kpi-pie">Ticket promedio <b id="k-ticket">$0</b></div>
+        </article>
+      </div>
+
+      <div class="rejilla">
+        <article class="tarjeta ancho">
+          <div class="tarjeta-cab"><h2>Últimos 7 días</h2><div class="leyenda"><span class="l-ventas">Ventas</span><span class="l-pedidos">Pedidos</span></div></div>
+          <div id="grafico" class="grafico"></div>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-cab"><h2>Lo que más se vende</h2></div>
+          <ol id="top" class="top"></ol>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-cab"><h2>Estado de pedidos</h2></div>
+          <div id="embudo" class="embudo"></div>
+        </article>
+        <article class="tarjeta ancho">
+          <div class="tarjeta-cab"><h2>Actividad en vivo</h2><span class="vivo"><i></i>en directo</span></div>
+          <ul id="eventos" class="eventos"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ CHATS ============ -->
+    <section class="vista oculto" id="vista-chats">
+      <div class="chats">
+        <div class="chats-lista">
+          <input type="search" id="buscar-chat" placeholder="Buscar por número o nombre">
+          <ul id="lista-chats"></ul>
+        </div>
+        <div class="chat-panel" id="chat-panel">
+          <div class="vacio">Elige una conversación para ver qué habló Nea con el cliente.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PEDIDOS ============ -->
+    <section class="vista oculto" id="vista-pedidos">
+      <div class="pedidos-cab">
+        <div class="filtros" id="filtros-pedidos"></div>
+        <button class="btn sec" id="btn-excel">Abrir en Excel</button>
+      </div>
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Destino</th><th class="der">Total</th><th>Estado</th></tr></thead>
+          <tbody id="tabla-pedidos"></tbody>
+        </table>
+        <div class="vacio oculto" id="sin-pedidos">Todavía no hay pedidos confirmados. Cuando un cliente diga "SÍ", aparecerá aquí al instante.</div>
+      </div>
+    </section>
+
+    <!-- ============ CATÁLOGO ============ -->
+    <section class="vista oculto" id="vista-catalogo">
+      <p class="nota">Esto es lo que Nea sabe vender. Los precios los pone el sistema, nunca la IA.</p>
+      <div class="catalogo" id="catalogo"></div>
+    </section>
+
+    <!-- ============ AJUSTES ============ -->
+    <section class="vista oculto" id="vista-ajustes">
+      <form id="form-ajustes" class="ajustes">
+        <article class="tarjeta">
+          <h2>A quién atiende</h2>
+          <div class="segmento" id="seg-modo">
+            <button type="button" data-modo="prueba">Modo prueba</button>
+            <button type="button" data-modo="todos">Todos los clientes</button>
+          </div>
+          <label>Números de prueba <small>(con 57, separados por coma)</small><input name="NUMEROS_PRUEBA" placeholder="573001234567"></label>
+          <label>Nunca responder a <small>(familia, proveedores)</small><input name="NO_RESPONDER" placeholder="573001234567, 573109876543"></label>
+        </article>
+        <article class="tarjeta">
+          <h2>Tu asesora</h2>
+          <label>Nombre de la asesora<input name="NOMBRE_VENDEDOR" maxlength="30"></label>
+          <label>Tu número para avisos de pedidos <small>(vacío = te llegan a tu chat "Tú")</small><input name="DUENO_NUMERO" placeholder="573001234567"></label>
+          <label>Si respondo yo a mano, Nea se calla por <small>(minutos, 0 = nunca se calla)</small><input name="PAUSA_MANUAL_MIN" type="number" min="0" max="1440"></label>
+        </article>
+        <article class="tarjeta">
+          <h2>Inteligencia artificial</h2>
+          <p class="estado-clave" id="estado-clave"></p>
+          <label>Clave de Groq <small>(pégala solo si quieres cambiarla)</small><input name="GROQ_API_KEY" type="password" autocomplete="off" placeholder="gsk_…"></label>
+          <a class="enlace" href="https://console.groq.com/keys" target="_blank" rel="noopener">Crear o ver mis claves en Groq ↗</a>
+        </article>
+        <article class="tarjeta">
+          <h2>Funcionamiento 24/7</h2>
+          <label class="check"><input type="checkbox" id="chk-inicio"> Encender solo al prender el PC (sin ventanas) y no dejar que el PC se duerma enchufado</label>
+          <div class="acciones">
+            <button type="button" class="btn sec" id="btn-carpeta">Abrir carpeta</button>
+            <button type="button" class="btn peligro" id="btn-desvincular">Desvincular WhatsApp</button>
+            <button type="button" class="btn peligro" id="btn-cerrar">Apagar el agente</button>
+          </div>
+        </article>
+        <div class="guardar-barra"><button class="btn" type="submit">Guardar cambios</button><span id="guardado"></span></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- ============ VINCULAR ============ -->
+<div class="capa oculto" id="capa-vincular">
+  <div class="vincular">
+    <img src="logo.png" class="vincular-logo" alt="The Neas Business">
+    <h2>Conecta tu WhatsApp Business</h2>
+    <div id="vincular-cuerpo"></div>
+    <ol class="pasos">
+      <li>Abre <b>WhatsApp Business</b> en el celular</li>
+      <li>Toca <b>⋮ → Dispositivos vinculados → Vincular un dispositivo</b></li>
+      <li id="paso-3">Apunta la cámara a este código</li>
+    </ol>
+    <div class="vincular-alt">
+      <button class="enlace" id="btn-usar-codigo">Prefiero un código de 8 letras</button>
+      <div class="oculto" id="form-codigo">
+        <input id="num-negocio" placeholder="Número del Business, ej. 573043052840">
+        <button class="btn" id="btn-pedir-codigo">Pedir código</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

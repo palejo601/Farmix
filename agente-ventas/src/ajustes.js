@@ -1,0 +1,48 @@
+// Lee y guarda los ajustes en config.env desde la aplicación (sin reiniciar).
+import fs from 'node:fs';
+import path from 'node:path';
+import { config, RAIZ, soloDigitos } from './config.js';
+
+const ARCHIVO = path.join(RAIZ, 'config.env');
+const lista = (v) => String(v || '').split(',').map((x) => soloDigitos(x)).filter(Boolean);
+
+const CAMPOS = {
+  GROQ_API_KEY: { clave: 'groqKey', aTexto: (v) => String(v).trim() },
+  GEMINI_API_KEY: { clave: 'geminiKey', aTexto: (v) => String(v).trim() },
+  DUENO_NUMERO: { clave: 'duenoNumero', aTexto: soloDigitos },
+  MODO: { clave: 'modo', aTexto: (v) => (v === 'todos' ? 'todos' : 'prueba') },
+  NUMEROS_PRUEBA: { clave: 'numerosPrueba', aTexto: (v) => lista(Array.isArray(v) ? v.join(',') : v).join(','), aValor: lista },
+  NO_RESPONDER: { clave: 'noResponder', aTexto: (v) => lista(Array.isArray(v) ? v.join(',') : v).join(','), aValor: lista },
+  NOMBRE_VENDEDOR: { clave: 'nombreVendedor', aTexto: (v) => String(v).replace(/[\r\n]/g, ' ').trim().slice(0, 30) || 'Nea' },
+  PAUSA_MANUAL_MIN: { clave: 'pausaManualMin', aTexto: (v) => String(Math.max(0, Math.min(1440, parseInt(v, 10) || 0))), aValor: Number },
+  NUMERO_WHATSAPP_NEGOCIO: { clave: 'numeroNegocio', aTexto: soloDigitos },
+};
+
+export function ajustesPublicos() {
+  return {
+    claveIA: !!config.groqKey,
+    claveGemini: !!config.geminiKey,
+    duenoNumero: config.duenoNumero,
+    modo: config.modo,
+    numerosPrueba: config.numerosPrueba,
+    noResponder: config.noResponder,
+    nombreVendedor: config.nombreVendedor,
+    pausaManualMin: config.pausaManualMin,
+  };
+}
+
+/** cambios: { NOMBRE_ENV: valor }. Las claves vacías no borran la existente. */
+export function guardarAjustes(cambios) {
+  const lineas = fs.existsSync(ARCHIVO) ? fs.readFileSync(ARCHIVO, 'utf8').split(/\r?\n/) : [];
+  for (const [nombre, valor] of Object.entries(cambios)) {
+    const campo = CAMPOS[nombre];
+    if (!campo || valor === undefined || valor === null) continue;
+    if (nombre.endsWith('_API_KEY') && !String(valor).trim()) continue;
+    const texto = campo.aTexto(valor);
+    const i = lineas.findIndex((l) => l.startsWith(nombre + '='));
+    if (i >= 0) lineas[i] = `${nombre}=${texto}`; else lineas.push(`${nombre}=${texto}`);
+    config[campo.clave] = campo.aValor ? campo.aValor(texto) : texto;
+  }
+  fs.writeFileSync(ARCHIVO, lineas.join('\r\n'));
+  return ajustesPublicos();
+}
