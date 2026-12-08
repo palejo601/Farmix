@@ -15,7 +15,7 @@ Function Responde()
 End Function
 
 If Not Responde() Then
-  sh.Run "cmd /c correr-oculto.bat", 0, False
+  sh.Run "cmd /c """"" & raiz & "\correr-oculto.bat""""", 0, False
   For i = 1 To 40
     WScript.Sleep 500
     If Responde() Then Exit For
