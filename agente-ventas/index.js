@@ -12,7 +12,8 @@ fs.mkdirSync(datos, { recursive: true });
 const candado = path.join(datos, 'agente.pid');
 try {
   const pid = Number(fs.readFileSync(candado, 'utf8'));
-  if (pid && pid !== process.pid) { process.kill(pid, 0); console.error('Ya hay un agente corriendo (quizá en segundo plano). Usa detener-agente.bat si quieres cerrarlo.'); process.exit(3); }
+  const esAgente = () => process.platform !== 'linux' || fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes('index.js');
+  if (pid && pid !== process.pid && (process.kill(pid, 0), esAgente())) { console.error('Ya hay un agente corriendo (quizá en segundo plano). Usa detener-agente.bat si quieres cerrarlo.'); process.exit(3); }
 } catch { /* no hay otro corriendo */ }
 fs.writeFileSync(candado, String(process.pid));
 process.on('exit', () => { try { if (fs.readFileSync(candado, 'utf8') === String(process.pid)) fs.rmSync(candado); } catch {} });

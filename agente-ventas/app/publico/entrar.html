@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Neas · Entrar</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="capa" style="position:fixed">
+  <form class="vincular" id="f">
+    <img src="logo.png" class="vincular-logo" alt="The Neas Business">
+    <h2>Centro de ventas</h2>
+    <p style="color:var(--suave);margin:-6px 0 18px">Escribe la contraseña del tablero</p>
+    <input id="clave" type="password" autocomplete="current-password" required placeholder="Contraseña"
+      style="width:100%;background:var(--fondo);border:1px solid var(--linea-2);border-radius:12px;padding:13px 14px;color:var(--texto);outline:none;font-size:16px">
+    <button class="btn" style="width:100%;margin-top:14px;padding:13px">Entrar</button>
+    <p id="err" style="color:var(--rojo);font-weight:700;min-height:20px;margin:12px 0 0"></p>
+  </form>
+</div>
+<script>
+const codigo = new URLSearchParams(location.search).get('codigo');
+if (codigo) {
+  document.querySelector('h2').textContent = 'Crea tu contraseña';
+  document.querySelector('p').textContent = 'Elige la contraseña con la que vas a entrar al tablero (mínimo 8 caracteres). Guárdala bien.';
+  document.getElementById('clave').autocomplete = 'new-password';
+  document.querySelector('button').textContent = 'Guardar y entrar';
+}
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const clave = document.getElementById('clave').value;
+  if (codigo) {
+    const r0 = await fetch('/api/primera-clave', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Agente': '1' }, body: JSON.stringify({ codigo, clave }) });
+    if (!r0.ok) { document.getElementById('err').textContent = (await r0.json()).error; return; }
+  }
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Agente': '1' }, body: JSON.stringify({ clave }) });
+  if (r.ok) location.href = '/';
+  else document.getElementById('err').textContent = (await r.json()).error || 'No se pudo entrar';
+});
+</script>
+</body>
+</html>

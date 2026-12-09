@@ -46,3 +46,15 @@ export function guardarAjustes(cambios) {
   fs.writeFileSync(ARCHIVO, lineas.join('\r\n'));
   return ajustesPublicos();
 }
+
+export function guardarAjustesInternos(valores) {
+  const lineas = fs.existsSync(ARCHIVO) ? fs.readFileSync(ARCHIVO, 'utf8').split(/\r?\n/) : [];
+  for (const [k, v] of Object.entries(valores)) {
+    const i = lineas.findIndex((l) => l.startsWith(k + '='));
+    if (i >= 0) lineas[i] = `${k}=${v}`; else lineas.push(`${k}=${v}`);
+  }
+  fs.writeFileSync(ARCHIVO, lineas.join('\n'));
+  if ('PANEL_CLAVE_HASH' in valores) config.panelClaveHash = valores.PANEL_CLAVE_HASH;
+  if ('PANEL_CODIGO_INICIAL' in valores) config.panelCodigoInicial = valores.PANEL_CODIGO_INICIAL;
+}
+export const guardarHash = (hash) => guardarAjustesInternos({ PANEL_CLAVE_HASH: hash });

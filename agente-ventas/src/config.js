@@ -38,4 +38,6 @@ export const config = {
   esperaAgruparSeg: Number(env.ESPERA_AGRUPAR_SEG || 5),
   maxHistorial: Number(env.MAX_HISTORIAL || 14),
   nombreVendedor: env.NOMBRE_VENDEDOR || 'Nea',
+  panelClaveHash: env.PANEL_CLAVE_HASH || '',
+  panelCodigoInicial: env.PANEL_CODIGO_INICIAL || '',
 };

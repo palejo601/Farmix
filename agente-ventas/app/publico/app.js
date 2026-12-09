@@ -12,6 +12,7 @@ async function api(ruta, metodo = 'GET', datos) {
     headers: metodo === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-Agente': '1' },
     body: datos ? JSON.stringify(datos) : undefined,
   });
+  if (r.status === 401) { location.href = '/entrar.html'; throw new Error('Inicia sesión'); }
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || 'Error');
   return j;
@@ -204,7 +205,8 @@ async function cargarPedidos() {
     </tr>`).join('');
   $$('#tabla-pedidos select').forEach((s) => (s.onchange = () => api('pedidos/' + s.dataset.id, 'PATCH', { estado: s.value }).then(() => { toast('Pedido ' + s.value); cargarPedidos(); })));
 }
-$('#btn-excel').onclick = () => api('control', 'POST', { accion: 'abrirExcel' }).then(() => toast('Abriendo en Excel…')).catch(() => toast('Aún no hay pedidos'));
+const enEstePC = ['localhost', '127.0.0.1'].includes(location.hostname);
+$('#btn-excel').onclick = () => !enEstePC ? (location.href = '/api/pedidos.csv') : api('control', 'POST', { accion: 'abrirExcel' }).then(() => toast('Abriendo en Excel…')).catch(() => toast('Aún no hay pedidos'));
 
 // ---------------- catálogo ----------------
 async function cargarCatalogo() {
@@ -223,7 +225,7 @@ async function cargarAjustes() {
   f.DUENO_NUMERO.value = a.duenoNumero;
   f.PAUSA_MANUAL_MIN.value = a.pausaManualMin;
   f.GROQ_API_KEY.value = '';
-  $('#chk-inicio').checked = a.inicioWindows;
+  if ($('#chk-inicio')) $('#chk-inicio').checked = a.inicioWindows;
   const ec = $('#estado-clave');
   ec.textContent = a.claveIA ? '✓ Clave de IA configurada' : '⚠ Falta la clave de IA';
   ec.className = 'estado-clave ' + (a.claveIA ? 'ok' : 'mal');
@@ -244,13 +246,20 @@ $('#form-ajustes').addEventListener('submit', async (e) => {
   cargarAjustes();
   cargarEstado();
 });
-$('#chk-inicio').addEventListener('change', async (e) => {
+$('#chk-inicio')?.addEventListener('change', async (e) => {
   const r = await api('control', 'POST', { accion: 'inicioWindows', activar: e.target.checked });
   toast(r.inicioWindows ? 'Se encenderá solo con el PC' : 'Ya no arranca con el PC');
 });
-$('#btn-carpeta').onclick = () => api('control', 'POST', { accion: 'abrirCarpeta' });
+if ($('#btn-carpeta')) $('#btn-carpeta').onclick = () => api('control', 'POST', { accion: 'abrirCarpeta' });
 $('#btn-desvincular').onclick = () => { if (confirm('¿Desvincular WhatsApp? Tendrás que escanear el QR otra vez.')) api('control', 'POST', { accion: 'desvincular' }).then(() => toast('Desvinculando…')); };
 $('#btn-cerrar').onclick = () => { if (confirm('¿Apagar el agente? Nadie recibirá respuestas hasta que lo vuelvas a abrir.')) api('control', 'POST', { accion: 'cerrarAgente' }).then(() => { document.body.innerHTML = '<div class="vacio" style="padding-top:30vh">Agente apagado. Ábrelo de nuevo desde el ícono del Escritorio.</div>'; }); };
+
+// En el servidor ya corre 24/7: no aplica lo de Windows.
+if (!enEstePC) {
+  const chk = $('#chk-inicio').closest('label');
+  chk.outerHTML = '<p class="estado-clave ok">✓ Corriendo en el servidor en internet, 24/7, aunque apagues el PC.</p>';
+  $('#btn-carpeta').remove();
+}
 
 // ---------------- ciclo ----------------
 async function refrescar() {
