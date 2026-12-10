@@ -139,6 +139,7 @@ export class Agente {
         if (!c.borrador) return { resultado: 'No hay pedido pendiente. Si el cliente quiere comprar, toma los datos y usa guardar_pedido.' };
         const p = c.borrador;
         c.borrador = null;
+        c.compro = Date.now();
         guardarCsv(p, chatId, this.dirDatos);
         await this.acciones.avisarDueno(mensajeDueno(p, chatId, numero));
         c.historial.push({ role: 'assistant', content: '(Pedido confirmado y registrado)' });
@@ -146,6 +147,7 @@ export class Agente {
       }
       case 'cancelar_pedido': {
         c.borrador = null;
+        c.noSeguir = true;
         await this.acciones.avisarDueno(`❌ Cliente ${numero || chatId} canceló su pedido. Motivo: ${args.motivo || 'no dijo'}`);
         return { resultado: 'Pedido cancelado. Responde amable y deja la puerta abierta.' };
       }

@@ -42,5 +42,7 @@ export const config = {
   panelCodigoInicial: env.PANEL_CODIGO_INICIAL || '',
   estadosAuto: (env.ESTADOS_AUTO || '0') === '1', // publicar estados de WhatsApp solos
   estadosHoras: lista(env.ESTADOS_HORAS).map(Number).filter((h) => h >= 0 && h < 24),
+  seguimiento: (env.SEGUIMIENTO || '1') === '1', // recordatorio a quien preguntó y no compró
+  seguimientoHoras: Number(env.SEGUIMIENTO_HORAS || 20),
   tunel: (env.TUNEL || '1') !== '0' && env.AGENTE_PUBLICO !== '1', // enlace para el celular
 };

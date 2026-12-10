@@ -14,6 +14,7 @@ import { Agente } from './agente.js';
 import { transcribir } from './llm.js';
 import { descargarFotos } from './catalogo.js';
 import * as estados from './estados.js';
+import { elegirSeguimientos, textoSeguimiento } from './seguimiento.js';
 
 const DATOS = path.join(RAIZ, 'datos');
 const SESION = path.join(DATOS, 'sesion-whatsapp');
@@ -471,3 +472,21 @@ setInterval(async () => {
   try { await estados.publicarSiguiente(publicarEnEstados, numeroNegocio(), marca); }
   catch (e) { estados.marcarRevisado(marca); log('No se pudo publicar el estado:', e.message); }
 }, 60_000).unref();
+
+// ===================== Seguimiento a quien no compró =====================
+setInterval(async () => {
+  if (!config.seguimiento || vivo.conexion !== 'conectado') return;
+  const ids = elegirSeguimientos(estado.chats, { horas: config.seguimientoHoras, pausado: (id) => estado.pausado(id), permitido: debeResponder });
+  for (const id of ids.slice(0, 5)) {
+    const c = estado.chat(id);
+    c.seguimiento = Date.now();
+    const texto = textoSeguimiento(c);
+    try {
+      await acciones.enviarTexto(id, texto);
+      c.historial.push({ role: 'assistant', content: texto });
+      log(`🔁 Seguimiento enviado a ${c.numero || id}`);
+    } catch (e) { log('No se pudo enviar el seguimiento:', e.message); }
+    estado.guardar();
+    await dormir(20_000 + Math.random() * 40_000);
+  }
+}, 10 * 60_000).unref();
