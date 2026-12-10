@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RAIZ } from './config.js';
-import { buscarProducto, pesos } from './catalogo.js';
+import { buscarProducto, pesos, descuentoCombos } from './catalogo.js';
 
 const CAMPOS = ['nombre', 'celular', 'departamento', 'ciudad', 'direccion', 'barrio'];
 
@@ -24,10 +24,12 @@ export function armarPedido(args) {
   const cel = String(args.celular || '').replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
   if (cel && !/^3\d{9}$/.test(cel) && !/^60\d{8}$/.test(cel)) return { error: 'El celular debe tener 10 dígitos y empezar por 3 (ej. 3001234567).' };
   if (faltan.length) return { error: `Faltan datos: ${faltan.join(', ')}. Pídeselos al cliente.` };
-  const total = items.reduce((s, i) => s + i.precio * i.cantidad, 0);
+  const descuento = descuentoCombos(items);
+  const total = items.reduce((s, i) => s + i.precio * i.cantidad, 0) - descuento;
   return {
     pedido: {
       items,
+      ...(descuento ? { descuento } : {}),
       total,
       nombre: args.nombre.trim(),
       celular: cel,
@@ -41,7 +43,8 @@ export function armarPedido(args) {
 }
 
 const lineaItems = (p) =>
-  p.items.map((i) => `• ${i.cantidad} x ${i.nombre}${i.opcion ? ` (${i.opcion})` : ''} · ${pesos(i.precio * i.cantidad)}`).join('\n');
+  p.items.map((i) => `• ${i.cantidad} x ${i.nombre}${i.opcion ? ` (${i.opcion})` : ''} · ${pesos(i.precio * i.cantidad)}`).join('\n') +
+  (p.descuento ? `\n• Descuento promo 2 por: -${pesos(p.descuento)}` : '');
 
 export function mensajeConfirmacion(p) {
   return (

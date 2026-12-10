@@ -41,6 +41,15 @@ test('precio y total salen del catálogo, no de la IA', () => {
   assert.match(mensajeConfirmacion(r.pedido), /\$189\.700/);
 });
 
+test('promo 2 por: dos ventiladores de distinto color pagan 119.900', () => {
+  const r = armarPedido({ ...datos, items: [{ producto_id: '1', cantidad: 1, opcion: 'azul' }, { producto_id: '1', cantidad: 1, opcion: 'gris' }] });
+  assert.equal(r.pedido.total, 119900);
+  assert.equal(r.pedido.descuento, 19900);
+  assert.match(mensajeConfirmacion(r.pedido), /Descuento promo 2 por: -\$19\.900/);
+  const tres = armarPedido({ ...datos, items: [{ producto_id: '1', cantidad: 3, opcion: 'azul' }] });
+  assert.equal(tres.pedido.total, 119900 + 69900);
+});
+
 test('pide datos que faltan y valida color y celular', () => {
   assert.match(armarPedido({ ...datos, barrio: '' }).error, /barrio/);
   assert.match(armarPedido({ ...datos, items: [{ producto_id: '1', cantidad: 1 }] }).error, /color/);

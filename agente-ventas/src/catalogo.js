@@ -10,11 +10,24 @@ export function buscarProducto(id) {
   return catalogo.productos.find((p) => p.id === String(id) || p.dropi_id === String(id));
 }
 
+// Descuento por combos "2 por $X": cada par de unidades del mismo producto paga precio_2.
+export function descuentoCombos(items) {
+  const porProducto = {};
+  for (const i of items) porProducto[i.id] = (porProducto[i.id] || 0) + i.cantidad;
+  let descuento = 0;
+  for (const [id, cant] of Object.entries(porProducto)) {
+    const p = buscarProducto(id);
+    if (p?.precio_2 && p.precio_2 < p.precio * 2) descuento += Math.floor(cant / 2) * (p.precio * 2 - p.precio_2);
+  }
+  return descuento;
+}
+
 export function textoCatalogo() {
   return catalogo.productos
     .map((p) => {
       const op = p.opciones.length ? ` Opciones: ${p.opciones.join(', ')}.` : '';
-      return `- [${p.id}] ${p.nombre} · ${pesos(p.precio)}. ${p.descripcion}${op}`;
+      const combo = p.precio_2 ? ` Promo: 2 por ${pesos(p.precio_2)} (pueden ser de distinto color).` : '';
+      return `- [${p.id}] ${p.nombre} · ${pesos(p.precio)}.${combo} ${p.descripcion}${op}`;
     })
     .join('\n');
 }
