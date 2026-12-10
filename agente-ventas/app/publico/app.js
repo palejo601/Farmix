@@ -27,7 +27,7 @@ function toast(t) {
 }
 
 // ---------------- navegación ----------------
-const TITULOS = { resumen: 'Resumen del negocio', chats: 'Conversaciones', pedidos: 'Pedidos', catalogo: 'Catálogo', ajustes: 'Ajustes' };
+const TITULOS = { resumen: 'Resumen del negocio', oficina: 'Oficina virtual', chats: 'Conversaciones', pedidos: 'Pedidos', catalogo: 'Catálogo', ajustes: 'Ajustes' };
 let vista = 'resumen';
 function irA(v) {
   vista = v;
@@ -287,10 +287,56 @@ if (!enEstePC) {
 }
 
 // ---------------- ciclo ----------------
+// ---------------- oficina virtual ----------------
+const ICONOS_PUESTO = {
+  gerencia: '<path d="M12 3l8 4v2H4V7l8-4zM5 10h2v7H5zm6 0h2v7h-2zm6 0h2v7h-2zM4 18h16v2H4z"/>',
+  ventas: '<path d="M4 4h16v11H7l-3 3V4zm4 4v2h8V8H8zm0 3v2h5v-2H8z"/>',
+  marketing: '<path d="M3 10v4h3l5 4V6L6 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>',
+  pedidos: '<path d="M3 7l9-4 9 4v10l-9 4-9-4V7zm9 2.2L6.2 6.7 12 4.2l5.8 2.5L12 9.2zM5 8.5v7.2l6 2.7v-7.2L5 8.5z"/>',
+  finanzas: '<path d="M4 19h16v2H4zM6 10h3v7H6zm5-4h3v11h-3zm5 7h3v4h-3z"/>',
+};
+const ESTADO_PUESTO = { trabajando: 'Trabajando', esperando: 'En espera', alerta: 'Necesita atención' };
+async function cargarOficina() {
+  const o = await api('oficina');
+  $('#of-foco').textContent = o.foco;
+  $('#of-piso').innerHTML = o.puestos.map((p) => `
+    <article class="puesto ${p.id === 'gerencia' ? 'jefe' : ''} ${p.estado}">
+      <div class="puesto-cab">
+        <div class="monitor"><svg viewBox="0 0 24 24">${ICONOS_PUESTO[p.id] || ''}</svg><span class="luz"></span></div>
+        <div>
+          <div class="puesto-nombre">${esc(p.nombre)} ${p.ia ? '<span class="chip-ia">IA</span>' : ''}</div>
+          <div class="puesto-cargo">${esc(p.cargo)}</div>
+        </div>
+        <div class="puesto-estado">${ESTADO_PUESTO[p.estado] || ''}</div>
+      </div>
+      <div class="puesto-act">${esc(p.actividad)}</div>
+      <div class="puesto-kpis">${p.kpis.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>
+      <div class="escritorio"></div>
+    </article>`).join('');
+  const pend = o.tareas.filter((t) => !t.hecha).length;
+  $('#badge-oficina').textContent = pend || '';
+  $('#of-avance').textContent = `${o.tareas.length - pend} de ${o.tareas.length} hechas`;
+  $('#of-tareas').innerHTML = o.tareas.map((t) => `
+    <li class="${t.hecha ? 'hecha' : ''}">
+      <label><input type="checkbox" data-tarea="${esc(t.id)}" ${t.hecha ? 'checked' : ''}>
+        <span><b>${esc(t.texto)}</b><small>${esc(t.detalle)}</small></span>
+        <em class="tag-${esc(t.puesto)}">${esc(t.puesto)}</em>
+      </label>
+    </li>`).join('') || '<li class="vacio">Sin tareas por ahora.</li>';
+}
+$('#of-tareas')?.addEventListener('change', async (e) => {
+  const id = e.target.dataset.tarea;
+  if (!id) return;
+  await api('oficina/tarea', 'POST', { id, hecho: e.target.checked });
+  toast(e.target.checked ? 'Tarea hecha ✓' : 'Tarea pendiente');
+  cargarOficina();
+});
+
 async function refrescar() {
   try {
     await cargarEstado();
     if (vista === 'resumen') await cargarResumen();
+    if (vista === 'oficina') await cargarOficina();
     if (vista === 'chats') await cargarChats();
     if (vista === 'pedidos') await cargarPedidos();
     if (vista === 'catalogo' && !$('#catalogo').children.length) await cargarCatalogo();

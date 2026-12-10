@@ -8,6 +8,7 @@ import QRCode from 'qrcode';
 import { catalogo } from './catalogo.js';
 import { leerPedidos, cambiarEstadoPedido, metricas, ESTADOS_PEDIDO } from './pedidos.js';
 import { ajustesPublicos, guardarAjustes, guardarHash, guardarAjustesInternos } from './ajustes.js';
+import { armarOficina, leerHechas, marcarTarea } from './oficina.js';
 import { iniciaConWindows, ponerInicioConWindows, abrir } from './sistema.js';
 
 export const PUERTO = Number(process.env.AGENTE_PUERTO || 3434);
@@ -62,6 +63,10 @@ export function crearServidor(wa) {
     ['POST', /^\/api\/enlace\/reenviar$/, async () => { await wa.reenviarEnlace?.(); return { ok: true }; }],
     ['GET', /^\/api\/estados$/, () => ({ ...wa.infoEstados(), vista: wa.vistaEstados() })],
     ['POST', /^\/api\/estados\/publicar$/, async () => ({ ok: true, producto: await wa.publicarEstadoAhora() })],
+    ['GET', /^\/api\/oficina$/, () => armarOficina({
+      pedidos: leerPedidos(DATOS), chats: wa.listarChats(), vivo: wa.vivo, respondiendo: !wa.respuestasApagadas(), estados: wa.infoEstados?.() || {},
+    }, new Date(), leerHechas(DATOS))],
+    ['POST', /^\/api\/oficina\/tarea$/, (m, b) => marcarTarea(b.id, !!b.hecho, new Date(), DATOS)],
     ['GET', /^\/api\/metricas$/, () => metricas(leerPedidos(DATOS), wa.listarChats())],
     ['GET', /^\/api\/chats$/, () => wa.listarChats()],
     ['GET', /^\/api\/chats\/([^/]+)$/, (m) => wa.verChat(decodeURIComponent(m[1]))],

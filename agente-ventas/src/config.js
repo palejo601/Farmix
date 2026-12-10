@@ -44,5 +44,7 @@ export const config = {
   estadosHoras: lista(env.ESTADOS_HORAS).map(Number).filter((h) => h >= 0 && h < 24),
   seguimiento: (env.SEGUIMIENTO || '1') === '1', // recordatorio a quien preguntó y no compró
   seguimientoHoras: Number(env.SEGUIMIENTO_HORAS || 20),
+  oficinaResumen: (env.OFICINA_RESUMEN || '1') === '1', // plan del día por WhatsApp a las 8 am
+  oficinaHora: Number(env.OFICINA_HORA || 8),
   tunel: (env.TUNEL || '1') !== '0' && env.AGENTE_PUBLICO !== '1', // enlace para el celular
 };

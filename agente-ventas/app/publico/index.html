@@ -19,6 +19,7 @@
     </div>
     <nav class="menu">
       <button data-vista="resumen" class="activo"><span class="ico">◆</span>Resumen</button>
+      <button data-vista="oficina"><span class="ico">⌂</span>Oficina <em id="badge-oficina"></em></button>
       <button data-vista="chats"><span class="ico">✦</span>Conversaciones <em id="badge-chats"></em></button>
       <button data-vista="pedidos"><span class="ico">▣</span>Pedidos <em id="badge-pedidos"></em></button>
       <button data-vista="catalogo"><span class="ico">▤</span>Catálogo</button>
@@ -130,6 +131,23 @@
     <section class="vista oculto" id="vista-catalogo">
       <p class="nota">Esto es lo que Nea sabe vender. Los precios los pone el sistema, nunca la IA.</p>
       <div class="catalogo" id="catalogo"></div>
+    </section>
+
+    <!-- ============ OFICINA ============ -->
+    <section class="vista oculto" id="vista-oficina">
+      <div class="foco">
+        <div class="foco-etq">El gerente dice</div>
+        <div class="foco-txt" id="of-foco">Revisando el negocio…</div>
+      </div>
+      <div class="piso" id="of-piso"></div>
+      <article class="tarjeta">
+        <div class="tarjeta-cab">
+          <h2>Tus tareas de hoy</h2>
+          <span class="nota" id="of-avance"></span>
+        </div>
+        <ul class="tareas" id="of-tareas"></ul>
+        <p class="nota">Los puestos con IA trabajan solos. Aquí solo queda lo que necesita tus manos, en orden de lo que más vende. Cada mañana a las 8 el gerente te manda este plan por WhatsApp.</p>
+      </article>
     </section>
 
     <!-- ============ AJUSTES ============ -->

@@ -15,6 +15,8 @@ import { transcribir } from './llm.js';
 import { descargarFotos } from './catalogo.js';
 import * as estados from './estados.js';
 import { elegirSeguimientos, textoSeguimiento } from './seguimiento.js';
+import { armarOficina, leerHechas, resumenWhatsApp } from './oficina.js';
+import { leerPedidos } from './pedidos.js';
 
 const DATOS = path.join(RAIZ, 'datos');
 const SESION = path.join(DATOS, 'sesion-whatsapp');
@@ -490,3 +492,20 @@ setInterval(async () => {
     await dormir(20_000 + Math.random() * 40_000);
   }
 }, 10 * 60_000).unref();
+
+// ===================== Oficina: el gerente manda el plan del día =====================
+const MARCA_RESUMEN = path.join(RAIZ, 'datos', 'oficina-resumen.txt');
+setInterval(async () => {
+  if (!config.oficinaResumen || vivo.conexion !== 'conectado') return;
+  const { dia, hora } = estados.horaBogota();
+  if (hora !== config.oficinaHora) return;
+  let ultimo = '';
+  try { ultimo = fs.readFileSync(MARCA_RESUMEN, 'utf8').trim(); } catch { /* primera vez */ }
+  if (ultimo === dia) return;
+  fs.writeFileSync(MARCA_RESUMEN, dia);
+  try {
+    const of = armarOficina({ pedidos: leerPedidos(), chats: listarChats(), vivo, respondiendo: !respuestasApagadas(), estados: estados.infoEstados() }, new Date(), leerHechas());
+    await acciones.avisarDueno(resumenWhatsApp(of));
+    log('🏢 Plan del día enviado a tu WhatsApp.');
+  } catch (e) { log('No se pudo enviar el plan del día:', e.message); }
+}, 60_000).unref();

@@ -29,7 +29,8 @@
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1713391918venti_20pais_20todosmedidas.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1713391918venti_20pais_20blanco1.jpg"
       ],
-      "precio_2": 119900
+      "precio_2": 119900,
+      "costo": 29900
     },
     {
       "id": "2",
@@ -49,7 +50,8 @@
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1753560794D_NQ_NP_2X_730237-MCO79063351176_092024-F.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1753560794D_NQ_NP_2X_665754-MCO79063351180_092024-F.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1753560794D_NQ_NP_2X_754869-MCO79063351186_092024-F.jpg"
-      ]
+      ],
+      "costo": 25000
     },
     {
       "id": "3",
@@ -67,7 +69,8 @@
       ],
       "fotos": [
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/bce5010a-b33f-4b2d-91df-571ff8699607.jpg"
-      ]
+      ],
+      "costo": 48000
     },
     {
       "id": "4",
@@ -89,7 +92,8 @@
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1762287718Dise_C3_B1o_20sin_20t_C3_ADtulo_20-_202025-11-04T151932.465.png",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1762287718Dise_C3_B1o_20sin_20t_C3_ADtulo_20-_202025-11-04T152012.184.png"
       ],
-      "precio_2": 129900
+      "precio_2": 129900,
+      "costo": 33000
     },
     {
       "id": "5",
@@ -109,7 +113,8 @@
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1772207236Copia_20de_20BGZ_20ONLINE_20_20_57.png",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1772207236Dise_C3_B1o_20sin_20t_C3_ADtulo_20_56.png",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1772207236Dise_C3_B1o_20sin_20t_C3_ADtulo_20_55.png"
-      ]
+      ],
+      "costo": 34000
     },
     {
       "id": "6",
@@ -129,7 +134,8 @@
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1743875669ORGANIZADORPARACOCHEA8003LAGLORIA_500x_d064ea03-200e-4e08-b182-95f63c5b02b5.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1743875670D_NQ_NP_2X_633021-MLA73152844634_122023-F.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1743875669D_NQ_NP_2X_780543-MLA73153199916_122023-F.jpg"
-      ]
+      ],
+      "costo": 35900
     },
     {
       "id": "7",
@@ -151,7 +157,8 @@
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1704935490WhatsApp_20Image_202024-01-10_20at_206.31.05_20PM_20_1.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/1704935490WhatsApp_20Image_202024-01-10_20at_206.31.04_20PM_20_1.jpg"
       ],
-      "precio_2": 139900
+      "precio_2": 139900,
+      "costo": 34000
     },
     {
       "id": "8",
@@ -171,7 +178,8 @@
       "fotos": [
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/183098cf-ec2b-4eca-8025-805c67d2cc99.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/9654a4f4-02dc-46d2-9ee1-8d396615bad3.jpg"
-      ]
+      ],
+      "costo": 32000
     },
     {
       "id": "9",
@@ -189,7 +197,9 @@
       "fotos": [
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/174974316314.jpg",
         "https://cdn.shopify.com/s/files/1/0789/8346/3047/files/174974316313.png"
-      ]
+      ],
+      "costo": 15000
     }
-  ]
+  ],
+  "flete_estimado": 15000
 }
