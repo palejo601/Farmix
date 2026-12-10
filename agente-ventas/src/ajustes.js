@@ -15,6 +15,8 @@ const CAMPOS = {
   NO_RESPONDER: { clave: 'noResponder', aTexto: (v) => lista(Array.isArray(v) ? v.join(',') : v).join(','), aValor: lista },
   NOMBRE_VENDEDOR: { clave: 'nombreVendedor', aTexto: (v) => String(v).replace(/[\r\n]/g, ' ').trim().slice(0, 30) || 'Nea' },
   PAUSA_MANUAL_MIN: { clave: 'pausaManualMin', aTexto: (v) => String(Math.max(0, Math.min(1440, parseInt(v, 10) || 0))), aValor: Number },
+  ESTADOS_AUTO: { clave: 'estadosAuto', aTexto: (v) => (v === true || v === '1' || v === 1 ? '1' : '0'), aValor: (t) => t === '1' },
+  ESTADOS_HORAS: { clave: 'estadosHoras', aTexto: (v) => lista(Array.isArray(v) ? v.join(',') : v).map(Number).filter((h) => h >= 0 && h < 24).join(','), aValor: (t) => lista(t).map(Number) },
   NUMERO_WHATSAPP_NEGOCIO: { clave: 'numeroNegocio', aTexto: soloDigitos },
 };
 
@@ -28,6 +30,8 @@ export function ajustesPublicos() {
     noResponder: config.noResponder,
     nombreVendedor: config.nombreVendedor,
     pausaManualMin: config.pausaManualMin,
+    estadosAuto: config.estadosAuto,
+    estadosHoras: config.estadosHoras,
   };
 }
 

@@ -60,6 +60,8 @@ export function crearServidor(wa) {
     })],
     ['GET', /^\/api\/enlace$/, async () => ({ enlace: wa.vivo.enlace || '', qr: wa.vivo.enlace ? await QRCode.toDataURL(wa.vivo.enlace, { width: 300, margin: 1 }) : '', claveTablero: !!config.panelClaveHash })],
     ['POST', /^\/api\/enlace\/reenviar$/, async () => { await wa.reenviarEnlace?.(); return { ok: true }; }],
+    ['GET', /^\/api\/estados$/, () => ({ ...wa.infoEstados(), vista: wa.vistaEstados() })],
+    ['POST', /^\/api\/estados\/publicar$/, async () => ({ ok: true, producto: await wa.publicarEstadoAhora() })],
     ['GET', /^\/api\/metricas$/, () => metricas(leerPedidos(DATOS), wa.listarChats())],
     ['GET', /^\/api\/chats$/, () => wa.listarChats()],
     ['GET', /^\/api\/chats\/([^/]+)$/, (m) => wa.verChat(decodeURIComponent(m[1]))],

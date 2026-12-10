@@ -225,6 +225,9 @@ async function cargarAjustes() {
   f.DUENO_NUMERO.value = a.duenoNumero;
   f.PAUSA_MANUAL_MIN.value = a.pausaManualMin;
   f.GROQ_API_KEY.value = '';
+  f.ESTADOS_AUTO.checked = !!a.estadosAuto;
+  f.ESTADOS_HORAS.value = (a.estadosHoras.length ? a.estadosHoras : [9, 13, 19]).join(', ');
+  cargarEstados();
   if ($('#chk-inicio')) $('#chk-inicio').checked = a.inicioWindows;
   const ec = $('#estado-clave');
   ec.textContent = a.claveIA ? '✓ Clave de IA configurada' : '⚠ Falta la clave de IA';
@@ -232,6 +235,16 @@ async function cargarAjustes() {
   ponerModo(a.modo);
   cargarEnlace();
 }
+async function cargarEstados() {
+  const e = await api('estados');
+  const ult = e.ultimo ? ` Último: ${esc(e.ultimo.producto)} (${new Date(e.ultimo.t).toLocaleString('es-CO')}).` : '';
+  $('#estados-info').innerHTML = `Rota tus productos con foto, precio y enlace para pedir. Lo ven ${e.contactos} contactos guardados.${ult}<br><small>Siguiente: ${esc(e.vista[0]?.nombre || '—')}</small>`;
+}
+$('#btn-estado-ahora').onclick = async (ev) => {
+  ev.target.disabled = true;
+  try { const r = await api('estados/publicar', 'POST', {}); toast('Publicado: ' + r.producto); cargarEstados(); }
+  finally { ev.target.disabled = false; }
+};
 async function cargarEnlace() {
   if (!$('#enlace-qr')) return;
   const e = await api('enlace');
@@ -250,6 +263,7 @@ $('#form-ajustes').addEventListener('submit', async (e) => {
   await api('ajustes', 'PUT', {
     MODO: modoElegido, NUMEROS_PRUEBA: f.NUMEROS_PRUEBA.value, NO_RESPONDER: f.NO_RESPONDER.value, NOMBRE_VENDEDOR: f.NOMBRE_VENDEDOR.value,
     DUENO_NUMERO: f.DUENO_NUMERO.value, PAUSA_MANUAL_MIN: f.PAUSA_MANUAL_MIN.value, GROQ_API_KEY: f.GROQ_API_KEY.value,
+    ESTADOS_AUTO: f.ESTADOS_AUTO.checked, ESTADOS_HORAS: f.ESTADOS_HORAS.value,
   });
   $('#guardado').textContent = '✓ Guardado';
   setTimeout(() => ($('#guardado').textContent = ''), 2500);

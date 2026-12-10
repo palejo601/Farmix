@@ -13,6 +13,7 @@ import { Estado } from './estado.js';
 import { Agente } from './agente.js';
 import { transcribir } from './llm.js';
 import { descargarFotos } from './catalogo.js';
+import * as estados from './estados.js';
 
 const DATOS = path.join(RAIZ, 'datos');
 const SESION = path.join(DATOS, 'sesion-whatsapp');
@@ -81,7 +82,15 @@ function textoDe(msg) {
   const m = msg.message || {};
   const cuerpo = m.ephemeralMessage?.message || m.viewOnceMessage?.message || m.viewOnceMessageV2?.message || m;
   if (cuerpo.conversation) return { texto: cuerpo.conversation };
-  if (cuerpo.extendedTextMessage?.text) return { texto: cuerpo.extendedTextMessage.text };
+  if (cuerpo.extendedTextMessage?.text) {
+    const ctx = cuerpo.extendedTextMessage.contextInfo;
+    if (ctx?.remoteJid === 'status@broadcast') {
+      const q = ctx.quotedMessage || {};
+      const cap = (q.imageMessage?.caption || q.extendedTextMessage?.text || q.conversation || '').split('\n')[0].replace(/[*🔥]/g, '').trim();
+      return { texto: `[El cliente respondió a tu estado de WhatsApp${cap ? ` del producto: ${cap}` : ''}] ${cuerpo.extendedTextMessage.text}` };
+    }
+    return { texto: cuerpo.extendedTextMessage.text };
+  }
   if (cuerpo.imageMessage) return { texto: `[El cliente envió una foto]${cuerpo.imageMessage.caption ? ' ' + cuerpo.imageMessage.caption : ''}` };
   if (cuerpo.videoMessage) return { texto: `[El cliente envió un video]${cuerpo.videoMessage.caption ? ' ' + cuerpo.videoMessage.caption : ''}` };
   if (cuerpo.audioMessage) return { audio: true };
@@ -142,12 +151,23 @@ async function comando(texto) {
       const filas = fs.readFileSync(archivo, 'utf8').trim().split('\n').slice(1).slice(-5);
       return responder('🧾 Últimos pedidos:\n' + filas.map((f) => { const c = f.split('";"'); return `• ${c[0].replace('"', '')} · ${c[1]} · ${c[8]} · $${c[10]}`; }).join('\n'));
     }
+    case '#publicar':
+      try { return responder(`📢 Publiqué en tus estados: ${await publicarEstadoAhora()}`); }
+      catch (e) { return responder('No pude publicar el estado: ' + e.message); }
+    case '#estados': {
+      if (arg1 === 'on' || arg1 === 'off') {
+        const { guardarAjustes } = await import('./ajustes.js');
+        guardarAjustes({ ESTADOS_AUTO: arg1 === 'on' ? '1' : '0' });
+      }
+      const i = estados.infoEstados();
+      return responder(`📢 Estados automáticos: ${i.activo ? 'ACTIVOS' : 'apagados'} · horas ${i.horas.join(', ')} · ${i.contactos} contactos · ${i.total} publicados.\nUsa #estados on / #estados off · #publicar para subir uno ya.`);
+    }
     case '#enlace':
       enlaceAvisado = '';
       if (!vivo.enlace) return responder('Todavía no hay enlace para el celular. Espera un minuto y vuelve a escribir #enlace.');
       return avisarEnlace();
     default:
-      return responder('Comandos: #enlace (tablero en el celular) · #estado · #pedidos · #pausa 300... [min] · #activar 300... · #apagar · #encender');
+      return responder('Comandos: #publicar (estado ya) · #estados on/off · #enlace (tablero en el celular) · #estado · #pedidos · #pausa 300... [min] · #activar 300... · #apagar · #encender');
   }
 }
 
@@ -250,6 +270,10 @@ export async function iniciar() {
     syncFullHistory: false,
   });
   sock.ev.on('creds.update', saveCreds);
+  const juntar = (lista) => estados.agregarContactos((lista || []).flatMap((c) => [c.id, c.phoneNumber, c.jid]).filter(Boolean));
+  sock.ev.on('contacts.upsert', juntar);
+  sock.ev.on('contacts.update', juntar);
+  sock.ev.on('messaging-history.set', ({ contacts, chats }) => { juntar(contacts); juntar(chats); });
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (qr && config.numeroNegocio && !state.creds.registered) {
       if (!pidioCodigo) {
@@ -288,6 +312,7 @@ export async function iniciar() {
       globalThis.__qrLog = false;
       log(`✅ Conectado a WhatsApp como +${yo.pn}. Modo: ${config.modo}${config.modo === 'prueba' ? ` (solo responde a ${config.numerosPrueba.join(', ') || 'nadie: pon NUMEROS_PRUEBA'})` : ' (responde a todos)'}`);
       setTimeout(() => avisarEnlace().catch(() => {}), 3000);
+      setTimeout(() => cargarContactos().catch(() => {}), 15000);
       if (!globalThis.__avisado) { globalThis.__avisado = true; acciones.avisarDueno(`✅ Agente de ventas conectado (modo ${config.modo}). Escribe #ayuda aquí para ver comandos.`).catch(() => {}); }
     }
     if (connection === 'close') {
@@ -399,3 +424,42 @@ export function ponerEnlace(url) {
   avisarEnlace();
 }
 export async function reenviarEnlace() { enlaceAvisado = ''; await avisarEnlace(); }
+
+
+// ===================== Estados de WhatsApp automáticos =====================
+let contactosPedidos = false;
+async function cargarContactos() {
+  // Clientes que ya escribieron
+  estados.agregarContactos(Object.values(estado.chats).map((c) => c.numero && `${c.numero}@s.whatsapp.net`).filter(Boolean));
+  // Contactos guardados del celular (una vez por arranque, si tenemos pocos)
+  if (!contactosPedidos && estados.totalContactos() < 20 && sock?.resyncAppState) {
+    contactosPedidos = true;
+    try { await sock.resyncAppState(['critical_unblock_low', 'regular_high'], true); } catch (e) { log('No pude leer tus contactos:', e.message); }
+  }
+  log(`👥 Contactos para los estados: ${estados.totalContactos()}`);
+}
+
+async function publicarEnEstados(producto, texto, foto) {
+  if (vivo.conexion !== 'conectado') throw new Error('WhatsApp no está conectado');
+  const lista = estados.listaContactos();
+  const propio = `${yo.pn}@s.whatsapp.net`;
+  if (!lista.includes(propio)) lista.push(propio);
+  const imagen = /^https?:/.test(foto) ? { url: foto } : fs.readFileSync(foto);
+  await sock.sendMessage('status@broadcast', { image: imagen, caption: texto }, { statusJidList: lista, broadcast: true });
+  log(`📢 Estado publicado: ${producto.nombre} (lo pueden ver ${lista.length - 1} contactos)`);
+}
+const numeroNegocio = () => config.numeroNegocio || yo.pn;
+export async function publicarEstadoAhora() {
+  const p = await estados.publicarSiguiente(publicarEnEstados, numeroNegocio());
+  return p.nombre;
+}
+export const infoEstados = estados.infoEstados;
+export const vistaEstados = () => estados.vistaPrevia(numeroNegocio(), 3);
+
+setInterval(async () => {
+  if (!config.estadosAuto || vivo.conexion !== 'conectado') return;
+  const marca = estados.tocaPublicar(estados.registroEstados());
+  if (!marca) return;
+  try { await estados.publicarSiguiente(publicarEnEstados, numeroNegocio(), marca); }
+  catch (e) { estados.marcarRevisado(marca); log('No se pudo publicar el estado:', e.message); }
+}, 60_000).unref();

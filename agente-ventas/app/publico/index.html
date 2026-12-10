@@ -156,6 +156,13 @@
           <label>Clave de Groq <small>(pégala solo si quieres cambiarla)</small><input name="GROQ_API_KEY" type="password" autocomplete="off" placeholder="gsk_…"></label>
           <a class="enlace" href="https://console.groq.com/keys" target="_blank" rel="noopener">Crear o ver mis claves en Groq ↗</a>
         </article>
+        <article class="tarjeta" id="tarjeta-estados">
+          <h2>Estados de WhatsApp automáticos</h2>
+          <label class="check"><input type="checkbox" name="ESTADOS_AUTO"> Publicar solo un producto en mis estados</label>
+          <label>A estas horas <small>(separadas por coma, hora de Colombia en formato 24 h)</small><input name="ESTADOS_HORAS" placeholder="9, 13, 19"></label>
+          <p class="nota" id="estados-info"></p>
+          <div class="acciones"><button type="button" class="btn sec" id="btn-estado-ahora">Publicar uno ahora</button></div>
+        </article>
         <article class="tarjeta" id="tarjeta-celular">
           <h2>Tu tablero en el celular</h2>
           <div class="celular-enlace">
