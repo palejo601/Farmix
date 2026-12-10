@@ -22,5 +22,10 @@ process.on('unhandledRejection', (e) => console.error('Error:', e?.message || e)
 
 const wa = await import('./src/whatsapp.js');
 const { arrancarServidor } = await import('./src/servidor.js');
+const { PUERTO } = await import('./src/servidor.js');
 arrancarServidor(wa, wa.log);
 wa.iniciar();
+if (config.tunel) {
+  const { iniciarTunel } = await import('./src/tunel.js');
+  iniciarTunel({ puerto: PUERTO, alCambiar: wa.ponerEnlace, log: wa.log });
+}

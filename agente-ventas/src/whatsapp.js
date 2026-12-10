@@ -20,7 +20,7 @@ const BANDERA_APAGADO = path.join(DATOS, 'apagado.flag');
 fs.mkdirSync(DATOS, { recursive: true });
 
 // Lo que la ventana de la aplicación muestra en vivo.
-export const vivo = { conexion: 'iniciando', qr: '', codigo: '', numero: '', proximoIntento: 0, eventos: [] };
+export const vivo = { conexion: 'iniciando', qr: '', codigo: '', numero: '', proximoIntento: 0, eventos: [], enlace: '' };
 
 const log = (...a) => {
   const hora = new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' });
@@ -142,8 +142,12 @@ async function comando(texto) {
       const filas = fs.readFileSync(archivo, 'utf8').trim().split('\n').slice(1).slice(-5);
       return responder('🧾 Últimos pedidos:\n' + filas.map((f) => { const c = f.split('";"'); return `• ${c[0].replace('"', '')} · ${c[1]} · ${c[8]} · $${c[10]}`; }).join('\n'));
     }
+    case '#enlace':
+      enlaceAvisado = '';
+      if (!vivo.enlace) return responder('Todavía no hay enlace para el celular. Espera un minuto y vuelve a escribir #enlace.');
+      return avisarEnlace();
     default:
-      return responder('Comandos: #estado · #pedidos · #pausa 300... [min] · #activar 300... · #apagar · #encender');
+      return responder('Comandos: #enlace (tablero en el celular) · #estado · #pedidos · #pausa 300... [min] · #activar 300... · #apagar · #encender');
   }
 }
 
@@ -283,6 +287,7 @@ export async function iniciar() {
       Object.assign(vivo, { conexion: 'conectado', qr: '', codigo: '', numero: yo.pn, proximoIntento: 0 });
       globalThis.__qrLog = false;
       log(`✅ Conectado a WhatsApp como +${yo.pn}. Modo: ${config.modo}${config.modo === 'prueba' ? ` (solo responde a ${config.numerosPrueba.join(', ') || 'nadie: pon NUMEROS_PRUEBA'})` : ' (responde a todos)'}`);
+      setTimeout(() => avisarEnlace().catch(() => {}), 3000);
       if (!globalThis.__avisado) { globalThis.__avisado = true; acciones.avisarDueno(`✅ Agente de ventas conectado (modo ${config.modo}). Escribe #ayuda aquí para ver comandos.`).catch(() => {}); }
     }
     if (connection === 'close') {
@@ -370,3 +375,27 @@ export function verChat(id) {
 export function pausarChat(id, minutos) { estado.pausar(id, minutos); }
 export function activarChat(id) { estado.reactivar(id); }
 export function marcarActividad(id) { estado.chat(id).actualizado = Date.now(); }
+
+// ===================== Enlace para el celular =====================
+let enlaceAvisado = '';
+export async function avisarEnlace() {
+  const url = vivo.enlace;
+  if (!url || url === enlaceAvisado || vivo.conexion !== 'conectado') return;
+  enlaceAvisado = url;
+  let texto = `📱 *Tu tablero de The Neas desde el celular*\n${url}\n\nÁbrelo en Chrome. Si el PC se reinicia, te mando el enlace nuevo aquí mismo.`;
+  if (!config.panelClaveHash) {
+    if (!config.panelCodigoInicial) {
+      const { guardarAjustesInternos } = await import('./ajustes.js');
+      guardarAjustesInternos({ PANEL_CODIGO_INICIAL: (await import('node:crypto')).randomBytes(12).toString('hex') });
+    }
+    texto += `\n\n🔐 Primero crea tu contraseña aquí (sirve una sola vez):\n${url}/entrar.html?codigo=${config.panelCodigoInicial}`;
+  }
+  try { await acciones.avisarDueno(texto); log('📱 Te mandé por WhatsApp el enlace del tablero para el celular.'); }
+  catch { enlaceAvisado = ''; }
+}
+export function ponerEnlace(url) {
+  vivo.enlace = url;
+  if (url) log('🔗 Enlace para el celular listo.');
+  avisarEnlace();
+}
+export async function reenviarEnlace() { enlaceAvisado = ''; await avisarEnlace(); }

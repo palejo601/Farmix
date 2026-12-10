@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { RAIZ, config } from './config.js';
+import QRCode from 'qrcode';
 import { catalogo } from './catalogo.js';
 import { leerPedidos, cambiarEstadoPedido, metricas, ESTADOS_PEDIDO } from './pedidos.js';
 import { ajustesPublicos, guardarAjustes, guardarHash, guardarAjustesInternos } from './ajustes.js';
@@ -26,8 +27,9 @@ function claveCorrecta(clave, guardado) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 const leerCookie = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((x) => x[0]));
+const esLocal = (req) => ['localhost', '127.0.0.1'].includes((req.headers.host || '').split(':')[0]) && !req.headers['cf-connecting-ip'] && !req.headers['x-forwarded-for'];
 function autenticado(req) {
-  if (!PUBLICO_INTERNET) return true;
+  if (!PUBLICO_INTERNET && esLocal(req)) return true;
   const t = leerCookie(req).neas;
   const vence = t && sesiones.get(t);
   return !!vence && vence > Date.now();
@@ -54,7 +56,10 @@ export function crearServidor(wa) {
       conexion: wa.vivo.conexion, qr: wa.vivo.qr, codigo: wa.vivo.codigo, numero: wa.vivo.numero, proximoIntento: wa.vivo.proximoIntento,
       respondiendo: !wa.respuestasApagadas(), modo: config.modo, numerosPrueba: config.numerosPrueba, claveIA: !!config.groqKey,
       inicioWindows: iniciaConWindows(), tienda: catalogo.tienda, vendedora: config.nombreVendedor,
+      enlace: wa.vivo.enlace || '', claveTablero: !!config.panelClaveHash,
     })],
+    ['GET', /^\/api\/enlace$/, async () => ({ enlace: wa.vivo.enlace || '', qr: wa.vivo.enlace ? await QRCode.toDataURL(wa.vivo.enlace, { width: 300, margin: 1 }) : '', claveTablero: !!config.panelClaveHash })],
+    ['POST', /^\/api\/enlace\/reenviar$/, async () => { await wa.reenviarEnlace?.(); return { ok: true }; }],
     ['GET', /^\/api\/metricas$/, () => metricas(leerPedidos(DATOS), wa.listarChats())],
     ['GET', /^\/api\/chats$/, () => wa.listarChats()],
     ['GET', /^\/api\/chats\/([^/]+)$/, (m) => wa.verChat(decodeURIComponent(m[1]))],
@@ -87,11 +92,8 @@ export function crearServidor(wa) {
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
-      if (!PUBLICO_INTERNET) {
-        // Solo este PC: evita que una página web externa use la API.
-        const host = (req.headers.host || '').split(':')[0];
-        if (!['localhost', '127.0.0.1'].includes(host)) return responder(res, 403, { error: 'Prohibido' });
-      } else {
+      // Desde este PC entra directo; desde el celular (enlace seguro) o internet pide contraseña.
+      if (PUBLICO_INTERNET || !esLocal(req)) {
         if (url.pathname === '/api/primera-clave' && req.method === 'POST') {
           // Enlace de un solo uso para crear la contraseña la primera vez.
           const b = await cuerpo(req);
@@ -102,7 +104,7 @@ export function crearServidor(wa) {
           return responder(res, 200, { ok: true });
         }
         if (url.pathname === '/api/login' && req.method === 'POST') {
-          const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+          const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
           const reg = intentos.get(ip) || { n: 0, hasta: 0 };
           if (reg.hasta > Date.now()) return responder(res, 429, { error: 'Demasiados intentos. Espera 15 minutos.' });
           const b = await cuerpo(req);

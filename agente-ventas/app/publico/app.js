@@ -230,7 +230,17 @@ async function cargarAjustes() {
   ec.textContent = a.claveIA ? '✓ Clave de IA configurada' : '⚠ Falta la clave de IA';
   ec.className = 'estado-clave ' + (a.claveIA ? 'ok' : 'mal');
   ponerModo(a.modo);
+  cargarEnlace();
 }
+async function cargarEnlace() {
+  if (!$('#enlace-qr')) return;
+  const e = await api('enlace');
+  $('#enlace-qr').innerHTML = e.qr ? `<img src="${e.qr}" alt="QR del enlace">` : '';
+  $('#enlace-texto').innerHTML = e.enlace
+    ? `Escanea el código con la cámara del celular o abre:<br><b>${esc(e.enlace)}</b><br><small>${e.claveTablero ? 'Pide tu contraseña del tablero.' : 'La primera vez te pedirá crear una contraseña (te llegó el enlace por WhatsApp).'} El enlace cambia si el PC se reinicia: te llega el nuevo por WhatsApp.</small>`
+    : 'Creando el enlace seguro… (necesita internet). Vuelve en un minuto.';
+}
+if ($('#btn-reenviar')) $('#btn-reenviar').onclick = () => api('enlace/reenviar', 'POST', {}).then(() => toast('Te lo mandé a tu WhatsApp'));
 function ponerModo(m) { modoElegido = m; $$('#seg-modo button').forEach((b) => b.classList.toggle('activo', b.dataset.modo === m)); }
 $$('#seg-modo button').forEach((b) => (b.onclick = () => ponerModo(b.dataset.modo)));
 $('#form-ajustes').addEventListener('submit', async (e) => {
@@ -256,6 +266,7 @@ $('#btn-cerrar').onclick = () => { if (confirm('¿Apagar el agente? Nadie recibi
 
 // En el servidor ya corre 24/7: no aplica lo de Windows.
 if (!enEstePC) {
+  $('#tarjeta-celular')?.remove();
   const chk = $('#chk-inicio').closest('label');
   chk.outerHTML = '<p class="estado-clave ok">✓ Corriendo en el servidor en internet, 24/7, aunque apagues el PC.</p>';
   $('#btn-carpeta').remove();

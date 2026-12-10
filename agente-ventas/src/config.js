@@ -40,4 +40,5 @@ export const config = {
   nombreVendedor: env.NOMBRE_VENDEDOR || 'Nea',
   panelClaveHash: env.PANEL_CLAVE_HASH || '',
   panelCodigoInicial: env.PANEL_CODIGO_INICIAL || '',
+  tunel: (env.TUNEL || '1') !== '0' && env.AGENTE_PUBLICO !== '1', // enlace para el celular
 };
