@@ -259,6 +259,7 @@ export async function iniciar() {
   if (vivo.conexion !== 'qr') vivo.conexion = vivo.conexion === 'conectado' ? 'reconectando' : 'conectando';
   if (!globalThis.__fotos) { globalThis.__fotos = true; descargarFotos({ log }).catch(() => {}); }
   const { state, saveCreds } = await useMultiFileAuthState(SESION);
+  authKeys = state.keys;
   let version;
   try { ({ version } = await fetchLatestBaileysVersion()); } catch {}
   sock = makeWASocket({
@@ -428,13 +429,20 @@ export async function reenviarEnlace() { enlaceAvisado = ''; await avisarEnlace(
 
 // ===================== Estados de WhatsApp automáticos =====================
 let contactosPedidos = false;
+let authKeys = null;
 async function cargarContactos() {
   // Clientes que ya escribieron
   estados.agregarContactos(Object.values(estado.chats).map((c) => c.numero && `${c.numero}@s.whatsapp.net`).filter(Boolean));
   // Contactos guardados del celular (una vez por arranque, si tenemos pocos)
   if (!contactosPedidos && estados.totalContactos() < 20 && sock?.resyncAppState) {
     contactosPedidos = true;
-    try { await sock.resyncAppState(['critical_unblock_low', 'regular_high'], true); } catch (e) { log('No pude leer tus contactos:', e.message); }
+    try {
+      // Bajar de nuevo la lista completa de contactos guardados (sin tocar la vinculación).
+      const cols = ['critical_unblock_low', 'regular_high', 'regular_low', 'regular'];
+      await authKeys?.set({ 'app-state-sync-version': Object.fromEntries(cols.map((c) => [c, null])) });
+      await sock.resyncAppState(cols, true);
+      await dormir(3000);
+    } catch (e) { log('No pude leer tus contactos:', e.message); }
   }
   log(`👥 Contactos para los estados: ${estados.totalContactos()}`);
 }
