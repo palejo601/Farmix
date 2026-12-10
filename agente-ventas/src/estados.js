@@ -46,8 +46,7 @@ export function textoEstado(producto, numeroNegocio) {
     '💳 Pagas cuando te llega',
   ];
   if (producto.opciones?.length) lineas.splice(3, 0, `Colores: ${producto.opciones.join(', ')}`);
-  if (numeroNegocio) lineas.push('', `👉 Pídelo aquí: ${enlaceWhatsApp(numeroNegocio, producto)}`);
-  else lineas.push('', '👉 Respóndeme este estado y te lo aparto');
+  lineas.push('', '👉 *Respóndeme este estado* y te lo aparto');
   return lineas.join('\n');
 }
 

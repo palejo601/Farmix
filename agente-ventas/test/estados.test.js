@@ -8,7 +8,7 @@ test('texto del estado con precio, envío y enlace', () => {
   const t = textoEstado(p, '573043052840');
   assert.match(t, /\$69\.900/);
   assert.match(t, /Envío GRATIS/);
-  assert.match(t, /wa\.me\/573043052840\?text=Hola%2C%20me%20interesa/);
+  assert.match(t, /Respóndeme este estado/);
   assert.ok(enlaceWhatsApp('57300', p).startsWith('https://wa.me/57300?text='));
 });
 
